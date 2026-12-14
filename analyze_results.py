@@ -106,29 +106,5 @@ def analyze(cfg,rec):
                 a,b=[[means[h,s,t,m] for m in MODULES] for s in (s1,s2)]
                 rankings.append(dict(comparison='source',source=h,target=t,setting_a=s1,setting_b=s2,rho=spearmanr(a,b).statistic if np.ptp(a) and np.ptp(b) else np.nan))
     pd.DataFrame(rankings).to_csv(out/'ranking_stability.csv',index=False)
-    make_figures(out,summary,pd.DataFrame(selected),pd.DataFrame(profile_rows))
     save_json(dict(n_training_runs=144,n_test_evaluations=432,n_external_selection_scenarios=12,selected_improves_count=sum(bool(r['selected_improves']) for r in selected),mean_selected_gain_pp=float(np.mean([r['selected_gain_pp'] for r in selected])),mean_selection_regret_pp=float(np.mean([r['regret_pp'] for r in selected])),uncertainty='Conditional parent-cluster bootstrap, fixed observed trained seeds; seed SD separately; no population-wide inference'),out/'analysis_summary.json')
     print(f'Analysis saved to {out}')
-
-def make_figures(out,s,sel,p):
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({'font.size':10,'figure.facecolor':'white','axes.facecolor':'white','savefig.facecolor':'white'})
-    mods=list(MODULES[1:]); labels=['ASPP','PPM','Strip','CBAM','CoordAtt','GC','Residual conv']
-    for domain,num in [('ID',1),('OOD',2)]:
-        d=s[(s.domain==domain)&(s.module!='identity')];fig,ax=plt.subplots(figsize=(8,4.5));
-        for i,h in enumerate(HOSTS):
-            stats=d[d.host==h].groupby('module').mean_gain_pp.agg(['mean','min','max']).reindex(mods);y=np.arange(len(mods))+(i-.5)*.22
-            ax.errorbar(stats['mean'],y,xerr=[stats['mean']-stats['min'],stats['max']-stats['mean']],fmt='o',capsize=3,label=h)
-        ax.set_yticks(np.arange(len(mods)),labels);ax.invert_yaxis();ax.axvline(0,ls='--',color='gray');ax.set_xlabel('Dice gain over identity (percentage points)');ax.legend();ax.set_title('Scenario means and observed scenario ranges');fig.tight_layout();fig.savefig(out/f'Figure_{num}_{domain}_gains.png',dpi=300);plt.close(fig)
-    d=s[(s.domain=='OOD')&(s.module!='identity')];fig,ax=plt.subplots(figsize=(6,5));
-    for h in HOSTS:
-        x=d[d.host==h];ax.scatter(x.mean_id_gain_pp,x.mean_gain_pp,label=h,alpha=.65)
-    ax.axhline(0,color='gray',ls='--');ax.axvline(0,color='gray',ls='--');ax.set(xlabel='In-domain gain (pp)',ylabel='External gain (pp)');ax.legend();fig.tight_layout();fig.savefig(out/'Figure_3_gain_transfer.png',dpi=300);plt.close(fig)
-    fig,ax=plt.subplots(figsize=(9,5));x=np.arange(len(sel));ax.bar(x-.25,sel.selected_gain_pp,width=.25,label='Selected vs identity');ax.bar(x,sel.selected_vs_local_pp,width=.25,label='Selected vs local');ax.bar(x+.25,sel.regret_pp,width=.25,label='Oracle regret');ax.axhline(0,color='gray',ls='--');ax.set_xticks(x,[f'{r.host}\n{r.source}→{r.target}' for r in sel.itertuples()],rotation=55,ha='right',fontsize=8);ax.set_ylabel('Dice difference (pp)');ax.legend();fig.tight_layout();fig.savefig(out/'Figure_4_selection.png',dpi=300);plt.close(fig)
-    fig,ax=plt.subplots(figsize=(7,5));d=d.groupby(['host','module'],as_index=False).mean_gain_pp.mean().merge(p.groupby(['host','module'],as_index=False).additional_parameters.mean(),on=['host','module']);
-    for h in HOSTS:
-        a=d[d.host==h];ax.scatter(a.additional_parameters/1e6,a.mean_gain_pp,label=h)
-        for row in a.itertuples():ax.annotate(row.module,(row.additional_parameters/1e6,row.mean_gain_pp),fontsize=7,xytext=(3,3),textcoords='offset points')
-    ax.axhline(0,color='gray',ls='--');ax.set(xlabel='Additional parameters (millions)',ylabel='Mean external Dice gain (pp)');ax.legend();fig.tight_layout();fig.savefig(out/'Figure_5_complexity.png',dpi=300);plt.close(fig)

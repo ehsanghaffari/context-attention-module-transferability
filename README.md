@@ -20,7 +20,7 @@ Obtain the three datasets separately. Copy `benchmark_config.json` to `benchmark
 python campaign.py all --config benchmark_config.local.json
 ```
 
-This trains the 144 models, selects configurations and thresholds using source validation only, evaluates each model on all three test sets, and generates statistical summaries and figures. Dataset contents are checked against the supplied manifests before training or testing. Completed runs and target evaluations are reused when the same command is relaunched. Keep inputs and code unchanged while a campaign runs. On Windows, `RUN_ALL.cmd --config benchmark_config.local.json` runs the same sequence.
+This trains the 144 models, selects configurations and thresholds using source validation only, evaluates each model on all three test sets, and generates statistical summaries. Dataset contents are checked against the supplied manifests before training or testing. Completed runs and target evaluations are reused when the same command is relaunched. Keep inputs and code unchanged while a campaign runs. On Windows, `RUN_ALL.cmd --config benchmark_config.local.json` runs the same sequence.
 
 Individual stages:
 
@@ -32,16 +32,6 @@ python campaign.py status --config benchmark_config.local.json
 ```
 
 Outputs are written to `outputs/campaigns/<campaign_id>/` by default. Omit `--config` to use the default relative paths. Run all stages with the same configuration and software environment. The public launcher generates its own campaign identifier for new reproductions; it is not a byte-identical copy of the original execution launcher. The model implementations, numerical training/evaluation settings and original partition manifests are retained. GPU and software differences may affect numerical repeatability. No datasets, checkpoints or precomputed results are included.
-
-## Paper summaries and figures
-
-After the campaign analysis completes, regenerate the descriptive summaries, selection baselines, seed-ranking correlations, sensitivity comparison and five figures:
-
-```bash
-python make_paper_tables.py --analysis outputs/campaigns/<campaign_id>/analysis --output paper_outputs
-```
-
-The script reads the campaign analysis CSVs. No supplementary tables are required. The primary bootstrap analysis remains in `analyze_results.py`.
 
 ## License
 
