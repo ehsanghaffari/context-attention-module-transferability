@@ -1,0 +1,65 @@
+{
+  "output_root": "outputs",
+  "datasets": {
+    "crack500": "datasets/Crack500",
+    "deepcrack": "datasets/DeepCrack",
+    "gaps384": "datasets/GAPs384"
+  },
+  "modules": [
+    "identity",
+    "aspp",
+    "ppm",
+    "strip",
+    "cbam",
+    "coordatt",
+    "gc",
+    "residual_conv"
+  ],
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "epochs": 100,
+  "tile_size": 512,
+  "tile_overlap": 64,
+  "crops_per_image": 2,
+  "positive_crop_probability": 0.7,
+  "num_workers": 4,
+  "val_every": 5,
+  "thresholds": [
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9
+  ],
+  "model_settings": {
+    "unet": {
+      "batch_size": 4,
+      "learning_rate": 0.0001
+    },
+    "segformer_b1": {
+      "batch_size": 4,
+      "learning_rate": 6e-05
+    }
+  },
+  "mask_encoding": {
+    "deepcrack": "white_binary",
+    "crack500": "white_binary",
+    "gaps384": "white_binary"
+  },
+  "boundary_radius": 2
+}
